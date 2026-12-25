@@ -53,3 +53,26 @@ def gpa_by_instructor(sections: list[dict]) -> dict[str, dict]:
         }
 
     return instructor_to_gpa
+
+
+def rank_instructors(sections: list[dict], min_terms: int) -> list[dict]:
+    """Instructors with enough terms, highest GPA first.
+
+    Each row: {"instructor", "gpa", "letter_grades", "terms"}.
+    """
+    terms_by_instructor: dict[str, set] = {}
+    for section in sections:
+        for instructor in section["instructors"]:
+            terms_by_instructor.setdefault(instructor, set()).add(
+                (section["year"], section["quarter"])
+            )
+
+    rows = []
+    for instructor, stats in gpa_by_instructor(sections).items():
+        terms = len(terms_by_instructor[instructor])
+        if stats["gpa"] is None or terms < min_terms:
+            continue
+        rows.append({"instructor": instructor, **stats, "terms": terms})
+
+    rows.sort(key=lambda row: row["gpa"], reverse=True)
+    return rows
