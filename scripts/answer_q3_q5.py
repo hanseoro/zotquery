@@ -33,4 +33,6 @@ print(f"Q3: Mooney taught {', '.join(q3_result)}")
 
 print("Q5: Shindler's top 4 courses by GPA, 2023-2025, 100+ letter grades")
 for row in rank_courses(q5_shindler, min_letter_grades=100)[:4]:
-    print(f"{row['course']:12} gpa={row['gpa']:.3f} letter_grades={row['letter_grades']}")
+    print(
+        f"{row['course']:12} gpa={row['gpa']:.3f} letter_grades={row['letter_grades']}"
+    )
