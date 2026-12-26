@@ -102,3 +102,12 @@ def rank_courses(sections: list[dict], min_letter_grades: int) -> list[dict]:
 
     rows.sort(key=lambda row: row["gpa"], reverse=True)
     return rows
+
+
+def taught_by(sections: list[dict], instructor: str) -> list[dict]:
+    """Sections that list this instructor, including co-taught ones."""
+    result = []
+    for section in sections:
+        if instructor in section["instructors"]:
+            result.append(section)
+    return result
