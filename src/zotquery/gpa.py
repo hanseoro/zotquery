@@ -76,3 +76,29 @@ def rank_instructors(sections: list[dict], min_terms: int) -> list[dict]:
 
     rows.sort(key=lambda row: row["gpa"], reverse=True)
     return rows
+
+
+def rank_courses(sections: list[dict], min_letter_grades: int) -> list[dict]:
+    """Courses with enough letter grades, highest GPA first.
+
+    Each row: {"course", "gpa", "letter_grades"}, with course like "STATS 110".
+    """
+    sections_by_course: dict[str, list] = {}
+    for section in sections:
+        course = f"{section['department']} {section['courseNumber']}"
+        sections_by_course.setdefault(course, []).append(section)
+
+    rows = []
+    for course, course_sections in sections_by_course.items():
+        gpa = weighted_gpa(course_sections)
+        letter_grades = sum(
+            letter_count(section)
+            for section in course_sections
+            if section["averageGPA"] is not None
+        )
+        if gpa is None or letter_grades < min_letter_grades:
+            continue
+        rows.append({"course": course, "gpa": gpa, "letter_grades": letter_grades})
+
+    rows.sort(key=lambda row: row["gpa"], reverse=True)
+    return rows
