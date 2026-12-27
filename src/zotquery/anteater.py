@@ -2,6 +2,7 @@
 
 import os
 import time
+from urllib.parse import quote
 
 import httpx2
 
@@ -9,9 +10,9 @@ BASE_URL = "https://anteaterapi.com/v2/rest"
 DIVISIONS = ("LowerDiv", "UpperDiv", "Graduate")
 
 
-def _get_grades(params: dict[str, str]) -> list[dict]:
+def _get(path: str, params: dict[str, str] | None = None) -> list | dict:
     response = httpx2.get(
-        f"{BASE_URL}/grades/raw",
+        f"{BASE_URL}{path}",
         params=params,
         headers={"Authorization": f"Bearer {os.environ['ANTEATER_API_KEY']}"},
         timeout=30,
@@ -19,6 +20,16 @@ def _get_grades(params: dict[str, str]) -> list[dict]:
     if response.is_error:
         raise RuntimeError(f"Anteater API {response.status_code}: {response.text}")
     return response.json()["data"]
+
+
+def _get_grades(params: dict[str, str]) -> list[dict]:
+    return _get("/grades/raw", params)
+
+
+def fetch_course(course: str) -> dict:
+    """Return one course's catalog entry. Accepts "EECS 31" or "EECS31"."""
+    course_id = quote(course.replace(" ", ""), safe="")
+    return _get(f"/courses/{course_id}")
 
 
 def fetch_grades(department: str, course_number: str, year: int) -> list[dict]:
