@@ -3,6 +3,6 @@
 from zotquery.anteater import fetch_course
 from zotquery.prerequisites import describe_tree
 
-for name in ("EECS 31", "MATH 140A"):
+for name in ("EECS 31", "MATH 140A", "MATH 2D"):
     course = fetch_course(name)
     print(f"{name}: {describe_tree(course['prerequisiteTree'])}")

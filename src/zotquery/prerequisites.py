@@ -21,25 +21,38 @@ def describe_leaf(leaf: dict) -> str:
 
 
 def describe_tree(node: dict) -> str:
-    """Describe a whole tree, keeping "and" and "or" correct."""
+    """Describe a whole tree, keeping "and", "or" and "not" correct."""
+    node = unwrap(node)
     if not node:
         return "none"
     if "prereqType" in node:
         return describe_leaf(node)
 
-    if len(node) != 1 or next(iter(node)) not in ("AND", "OR"):
+    if len(node) != 1 or next(iter(node)) not in ("AND", "OR", "NOT"):
         raise ValueError(f"Unknown prerequisite group: {list(node)}")
     op, children = next(iter(node.items()))
 
-    if len(children) == 1:
-        return describe_tree(children[0])
+    if op == "NOT":
+        target = unwrap(children[0] if len(children) == 1 else {"OR": children})
+        text = describe_tree(target)
+        return f"not {text}" if "prereqType" in target else f"not ({text})"
 
+    other_op = "OR" if op == "AND" else "AND"
     parts = []
     for child in children:
+        child = unwrap(child)
         text = describe_tree(child)
-        while "prereqType" not in child and len(next(iter(child.values()))) == 1:
-            child = next(iter(child.values()))[0]
-        if "prereqType" not in child and op not in child:
+        if other_op in child:
             text = f"({text})"
         parts.append(text)
     return f" {op.lower()} ".join(parts) or "none"
+
+
+def unwrap(node: dict) -> dict:
+    """Strip AND/OR groups that hold a single child. Never strip NOT."""
+    while len(node) == 1:
+        op, children = next(iter(node.items()))
+        if op not in ("AND", "OR") or len(children) != 1:
+            break
+        node = children[0]
+    return node

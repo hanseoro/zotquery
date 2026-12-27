@@ -50,3 +50,23 @@ def test_exam_and_standing_are_kept():
 def test_unknown_group_is_an_error():
     with pytest.raises(ValueError):
         describe_tree({"XOR": [course("A 1"), course("B 2")]})
+
+
+def test_not_with_one_course_keeps_the_not():
+    assert describe_tree({"NOT": [course("MATH H2D")]}) == "not MATH H2D"
+
+
+def test_not_with_several_courses_means_none_of_them():
+    tree = {"NOT": [course("MATH H3A"), course("I&C SCI 6N")]}
+    assert describe_tree(tree) == "not (MATH H3A or I&C SCI 6N)"
+
+
+def test_not_inside_and():
+    tree = {
+        "AND": [
+            {"OR": [course("MATH 2B"), course("MATH 5B")]},
+            {"NOT": [course("MATH H2D", minGrade="C")]},
+        ]
+    }
+    expected = "(MATH 2B or MATH 5B) and not MATH H2D (min C)"
+    assert describe_tree(tree) == expected
