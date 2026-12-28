@@ -56,3 +56,41 @@ def unwrap(node: dict) -> dict:
             break
         node = children[0]
     return node
+
+
+def describe_prerequisites(course: dict) -> str:
+    """Describe a course's requirements, using its text when the tree is empty."""
+    tree, text = course["prerequisiteTree"], course["prerequisiteText"]
+    if not tree and text:
+        return f'text only: "{text}"'
+    return describe_tree(tree)
+
+
+def required_courses(node: dict) -> list[str]:
+    """Every course ID in a tree, leaving out anything under NOT."""
+    if not node:
+        return []
+    if "prereqType" in node:
+        return [node["courseId"]] if node["prereqType"] == "course" else []
+
+    op, children = next(iter(node.items()))
+    if op == "NOT":
+        return []
+    courses = []
+    for child in children:
+        courses += required_courses(child)
+    return list(dict.fromkeys(courses))
+
+
+def prerequisite_chain(start: str, fetch) -> dict[str, str]:
+    """Map each course in the chain to a description of what it needs."""
+    chain = {}
+    to_visit = [start]
+    while to_visit:
+        name = to_visit.pop(0)
+        if name in chain:
+            continue
+        course = fetch(name)
+        chain[name] = describe_prerequisites(course)
+        to_visit += required_courses(course["prerequisiteTree"])
+    return chain

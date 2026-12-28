@@ -70,3 +70,8 @@ def test_not_inside_and():
     }
     expected = "(MATH 2B or MATH 5B) and not MATH H2D (min C)"
     assert describe_tree(tree) == expected
+
+
+def test_node_with_two_groups_is_an_error():
+    with pytest.raises(ValueError):
+        describe_tree({"AND": [course("A 1")], "OR": [course("B 2"), course("C 3")]})
