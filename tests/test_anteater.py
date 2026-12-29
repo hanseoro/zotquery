@@ -28,3 +28,16 @@ def test_department_year_combines_all_divisions(monkeypatch):
     body = {"ok": True, "data": [{"courseNumber": "1"}]}
     monkeypatch.setattr(anteater.httpx2, "get", fake_get(200, body))
     assert len(anteater.fetch_department_year("STATS", 2025)) == 3
+
+
+def test_fetch_courses_follows_every_page(monkeypatch):
+    pages = {
+        None: {"items": [{"id": "A1"}], "nextCursor": "A2"},
+        "A2": {"items": [{"id": "A2"}], "nextCursor": None},
+    }
+
+    def get(url, params, **kwargs):
+        return httpx2.Response(200, json={"data": pages[params.get("cursor")]})
+
+    monkeypatch.setattr(anteater.httpx2, "get", get)
+    assert [c["id"] for c in anteater.fetch_courses("A")] == ["A1", "A2"]

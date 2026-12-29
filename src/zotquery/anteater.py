@@ -53,3 +53,16 @@ def fetch_department_year(department: str, year: int) -> list[dict]:
         sections += fetch_department_grades(department, year, division)
         time.sleep(0.5)  # avoid sending requests in a burst
     return sections
+
+
+def fetch_courses(department: str) -> list[dict]:
+    """Return every catalog course in a department, one page of 100 at a time."""
+    courses = []
+    params = {"department": department, "take": "100"}
+    while True:
+        page = _get("/coursesCursor", params)
+        courses += page["items"]
+        if page["nextCursor"] is None:
+            return courses
+        params["cursor"] = page["nextCursor"]
+        time.sleep(0.5)  # avoid sending requests in a burst
