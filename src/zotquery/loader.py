@@ -45,3 +45,53 @@ def course_row(course: dict) -> dict:
 def upsert_courses(conn: psycopg.Connection, courses: list[dict]) -> None:
     with conn.cursor() as cur:
         cur.executemany(UPSERT_COURSE, [course_row(c) for c in courses])
+
+
+UPSERT_SECTION = """
+INSERT INTO sections (
+    course_id, year, quarter, section_code, grade_a, grade_b, grade_c, grade_d,
+    grade_f, grade_p, grade_np, grade_w, average_gpa
+)
+VALUES (
+    %(course_id)s, %(year)s, %(quarter)s, %(section_code)s, %(grade_a)s,
+    %(grade_b)s, %(grade_c)s, %(grade_d)s, %(grade_f)s, %(grade_p)s,
+    %(grade_np)s, %(grade_w)s, %(average_gpa)s
+)
+ON CONFLICT (year, quarter, section_code) DO UPDATE SET
+    course_id = EXCLUDED.course_id,
+    grade_a = EXCLUDED.grade_a,
+    grade_b = EXCLUDED.grade_b,
+    grade_c = EXCLUDED.grade_c,
+    grade_d = EXCLUDED.grade_d,
+    grade_f = EXCLUDED.grade_f,
+    grade_p = EXCLUDED.grade_p,
+    grade_np = EXCLUDED.grade_np,
+    grade_w = EXCLUDED.grade_w,
+    average_gpa = EXCLUDED.average_gpa
+"""
+
+
+def section_row(section: dict) -> dict:
+    """Rename one API section's fields to match columns."""
+    result = {}
+    course_id = "".join((section["department"] + section["courseNumber"]).split())
+    result["course_id"] = course_id
+    result["year"] = int(section["year"])
+    result["quarter"] = section["quarter"]
+    result["section_code"] = section["sectionCode"]
+    result["grade_a"] = section["gradeACount"]
+    result["grade_b"] = section["gradeBCount"]
+    result["grade_c"] = section["gradeCCount"]
+    result["grade_d"] = section["gradeDCount"]
+    result["grade_f"] = section["gradeFCount"]
+    result["grade_p"] = section["gradePCount"]
+    result["grade_np"] = section["gradeNPCount"]
+    result["grade_w"] = section["gradeWCount"]
+    result["average_gpa"] = section["averageGPA"]
+
+    return result
+
+
+def upsert_sections(conn: psycopg.Connection, sections: list[dict]) -> None:
+    with conn.cursor() as cur:
+        cur.executemany(UPSERT_SECTION, [section_row(s) for s in sections])
