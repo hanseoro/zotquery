@@ -8,6 +8,7 @@ import httpx2
 
 BASE_URL = "https://anteaterapi.com/v2/rest"
 DIVISIONS = ("LowerDiv", "UpperDiv", "Graduate")
+QUARTERS = ("Winter", "Spring", "Summer1", "Summer10wk", "Summer2", "Fall")
 
 
 def _get(path: str, params: dict[str, str] | None = None) -> list | dict:
@@ -66,3 +67,15 @@ def fetch_courses(department: str) -> list[dict]:
             return courses
         params["cursor"] = page["nextCursor"]
         time.sleep(0.5)  # avoid sending requests in a burst
+
+
+def fetch_year(year: int) -> list[dict]:
+    """Return every graded section in the university for one calendar year."""
+    sections = []
+    for quarter in QUARTERS:
+        for division in DIVISIONS:
+            sections += _get_grades(
+                {"year": str(year), "quarter": quarter, "division": division}
+            )
+            time.sleep(0.5)  # avoid sending requests in a burst
+    return sections

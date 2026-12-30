@@ -41,3 +41,15 @@ def test_fetch_courses_follows_every_page(monkeypatch):
 
     monkeypatch.setattr(anteater.httpx2, "get", get)
     assert [c["id"] for c in anteater.fetch_courses("A")] == ["A1", "A2"]
+
+
+def test_fetch_year_asks_for_every_quarter_and_division(monkeypatch):
+    asked = []
+
+    def get(url, params, **kwargs):
+        asked.append((params["quarter"], params["division"]))
+        return httpx2.Response(200, json={"data": [params]})
+
+    monkeypatch.setattr(anteater.httpx2, "get", get)
+    assert len(anteater.fetch_year(2025)) == 18
+    assert len(set(asked)) == 18
