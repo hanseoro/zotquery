@@ -95,3 +95,41 @@ def section_row(section: dict) -> dict:
 def upsert_sections(conn: psycopg.Connection, sections: list[dict]) -> None:
     with conn.cursor() as cur:
         cur.executemany(UPSERT_SECTION, [section_row(s) for s in sections])
+
+
+DELETE_SECTION_INSTRUCTORS = """
+DELETE FROM section_instructors si
+USING sections s
+WHERE si.section_id = s.id
+    AND s.year = %(year)s
+    AND s.quarter = %(quarter)s
+    AND s.section_code = %(section_code)s
+"""
+
+INSERT_SECTION_INSTRUCTOR = """
+INSERT INTO section_instructors (section_id, short_name)
+SELECT id, %(short_name)s
+FROM sections
+WHERE year = %(year)s AND quarter = %(quarter)s AND section_code = %(section_code)s
+ON CONFLICT DO NOTHING
+"""
+
+
+def replace_section_instructors(conn: psycopg.Connection, sections: list[dict]) -> None:
+    """Make each section's instructors match the API, removing old names."""
+    keys = [
+        {
+            "year": int(s["year"]),
+            "quarter": s["quarter"],
+            "section_code": s["sectionCode"],
+        }
+        for s in sections
+    ]
+    pairs = [
+        {**key, "short_name": name}
+        for key, s in zip(keys, sections, strict=True)
+        for name in s["instructors"]
+    ]
+    with conn.cursor() as cur:
+        cur.executemany(DELETE_SECTION_INSTRUCTORS, keys)
+        cur.executemany(INSERT_SECTION_INSTRUCTOR, pairs)
