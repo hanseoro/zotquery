@@ -56,10 +56,13 @@ def fetch_department_year(department: str, year: int) -> list[dict]:
     return sections
 
 
-def fetch_courses(department: str) -> list[dict]:
-    """Return every catalog course in a department, one page of 100 at a time."""
+def fetch_courses(department: str | None = None) -> list[dict]:
+    """Return catalog courses, 100 at a time. Without a department, return all."""
     courses = []
-    params = {"department": department, "take": "100"}
+    params = {"take": "100"}
+    if department is not None:
+        params["department"] = department
+
     while True:
         page = _get("/coursesCursor", params)
         courses += page["items"]

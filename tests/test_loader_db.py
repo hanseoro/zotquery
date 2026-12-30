@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from zotquery.loader import upsert_courses, upsert_sections
+from zotquery.loader import missing_courses, upsert_courses, upsert_sections
 
 API_COURSE = {
     "id": "STATS7",
@@ -58,3 +58,12 @@ def test_letter_count_leaves_out_pass_and_withdrawn(db):
     upsert_sections(db, [API_SECTION])
 
     assert db.execute("SELECT letter_count FROM sections_v").fetchone()[0] == 5
+
+
+def test_missing_courses_counts_sections_without_a_course(db):
+    upsert_courses(db, [API_COURSE])
+    known = API_SECTION
+    unknown = {**API_SECTION, "department": "I&C SCI", "courseNumber": "999"}
+
+    assert missing_courses(db, [known, unknown, unknown]) == {"I&CSCI999": 2}
+    assert missing_courses(db, [known]) == {}

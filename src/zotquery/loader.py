@@ -133,3 +133,19 @@ def replace_section_instructors(conn: psycopg.Connection, sections: list[dict]) 
     with conn.cursor() as cur:
         cur.executemany(DELETE_SECTION_INSTRUCTORS, keys)
         cur.executemany(INSERT_SECTION_INSTRUCTOR, pairs)
+
+
+def missing_courses(conn: psycopg.Connection, sections: list[dict]) -> dict[str, int]:
+    """Map each course ID we don't have to its number of sections."""
+
+    all_ids = {row[0] for row in conn.execute("SELECT id FROM courses")}
+
+    result = {}
+
+    for section in sections:
+        course_id = section_row(section)["course_id"]
+
+        if course_id not in all_ids:
+            result[course_id] = result.get(course_id, 0) + 1
+
+    return result

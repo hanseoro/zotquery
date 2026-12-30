@@ -1,10 +1,10 @@
-"""Load one department's courses. Safe to run more than once."""
+"""Load every course in the catalog. Safe to run more than once."""
 
 from zotquery.anteater import fetch_courses
 from zotquery.db import connect
 from zotquery.loader import upsert_courses
 
-courses = fetch_courses("STATS")
+courses = fetch_courses()
 
 with connect() as conn:
     upsert_courses(conn, courses)
