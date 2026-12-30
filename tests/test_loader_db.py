@@ -51,3 +51,10 @@ def test_same_code_in_two_terms_is_two_rows(db):
         "SELECT section_code, year FROM sections ORDER BY year"
     ).fetchall()
     assert rows == [("00123", 2020), ("00123", 2025)]
+
+
+def test_letter_count_leaves_out_pass_and_withdrawn(db):
+    upsert_courses(db, [API_COURSE])
+    upsert_sections(db, [API_SECTION])
+
+    assert db.execute("SELECT letter_count FROM sections_v").fetchone()[0] == 5
