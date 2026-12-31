@@ -149,3 +149,22 @@ def missing_courses(conn: psycopg.Connection, sections: list[dict]) -> dict[str,
             result[course_id] = result.get(course_id, 0) + 1
 
     return result
+
+
+def save_sections(conn: psycopg.Connection, sections: list[dict]) -> dict[str, int]:
+    """Save sections and their instructors, skipping any with an unknown course."""
+    invalids = missing_courses(conn, sections)
+    result = {"saved": 0, "skipped": 0}
+
+    valid_courses = []
+    for section in sections:
+        if section_row(section)["course_id"] not in invalids:
+            valid_courses.append(section)
+            result["saved"] += 1
+        else:
+            result["skipped"] += 1
+
+    upsert_sections(conn, valid_courses)
+    replace_section_instructors(conn, valid_courses)
+
+    return result

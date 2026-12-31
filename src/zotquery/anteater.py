@@ -82,3 +82,10 @@ def fetch_year(year: int) -> list[dict]:
             )
             time.sleep(0.5)  # avoid sending requests in a burst
     return sections
+
+
+def fetch_section(year: int, quarter: str, section_code: str) -> list[dict]:
+    """Return the graded sections with this exact term and code (normally one)."""
+    return _get_grades(
+        {"year": str(year), "quarter": quarter, "sectionCode": section_code}
+    )
