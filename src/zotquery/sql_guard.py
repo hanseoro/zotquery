@@ -39,4 +39,50 @@ def check_sql(sql: str) -> None:
             forbidden_attempts.append(table.name)
 
     if forbidden_attempts:
-        raise UnsafeSQL(f"Forbidden access to {forbidden_attempts}")
+        raise UnsafeSQL(f"Forbidden access to tables {forbidden_attempts}")
+
+    forbidden_funcs = []
+    for func in query.find_all(exp.Func):
+        if not isinstance(func, ALLOWED_FUNCTIONS):
+            forbidden_funcs.append(function_name(func))
+
+    if forbidden_funcs:
+        raise UnsafeSQL(f"Forbidden access to functions {forbidden_funcs}")
+
+
+ALLOWED_FUNCTIONS = (
+    exp.Abs,
+    exp.And,
+    exp.Avg,
+    exp.Case,
+    exp.Cast,
+    exp.Coalesce,
+    exp.Concat,
+    exp.Count,
+    exp.DenseRank,
+    exp.Exists,
+    exp.Greatest,
+    exp.GroupConcat,
+    exp.If,
+    exp.Least,
+    exp.Lower,
+    exp.Max,
+    exp.Min,
+    exp.Nullif,
+    exp.Or,
+    exp.PercentileCont,
+    exp.Rank,
+    exp.Round,
+    exp.RowNumber,
+    exp.Stddev,
+    exp.Sum,
+    exp.Trim,
+    exp.Upper,
+)
+
+
+def function_name(function: exp.Func) -> str:
+    """Gets the function's name"""
+    if isinstance(function, exp.Anonymous):
+        return function.name.lower()
+    return function.sql_name().lower()
