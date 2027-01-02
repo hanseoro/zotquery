@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from zotquery.db import connect
+from zotquery.loader import save_sections, upsert_courses
 
 MIGRATIONS = sorted(Path("migrations").glob("*.sql"))
 
@@ -23,3 +24,15 @@ def db():
     finally:
         conn.rollback()
         conn.close()
+
+
+@pytest.fixture
+def reader(db):
+    """The test database, seen through the agent's read-only role."""
+    from test_loader_db import API_COURSE, API_SECTION
+
+    upsert_courses(db, [API_COURSE])
+    save_sections(db, [{**API_SECTION, "instructors": ["LEE, A."]}])
+    db.execute("GRANT USAGE ON SCHEMA test_only TO zotquery_reader")
+    db.execute("SET ROLE zotquery_reader")
+    return db
